@@ -113,13 +113,23 @@
             <div class="card-header">
                 <div>
                     <h2 class="card-title">Statistik Pengambilan Paspor</h2>
-                    <p style="font-size: 0.76rem; color: var(--color-text-muted); margin-top: 0.2rem;">
+                    <p id="chartSubtitle" style="font-size: 0.76rem; color: var(--color-text-muted); margin-top: 0.2rem;">
                         Grafik volume paspor yang berhasil diserahkan kepada pemohon (Tahun {{ $currentYear }})
                     </p>
                 </div>
-                <span class="code-badge" style="background-color: var(--color-bg); font-weight: 500;">
-                    Tahun {{ $currentYear }}
-                </span>
+                <div class="card-actions">
+                    <label for="periodSelect" style="font-size: 0.78rem; color: var(--color-text-muted); font-weight: 500;">
+                        Tahun:
+                    </label>
+                    <select id="periodSelect" class="filter-select">
+                        @foreach(array_reverse($years) as $yr)
+                            <option value="{{ $yr }}" @selected($yr === $currentYear)>
+                                Tahun {{ $yr }}{{ ($chartDatasets[(string) $yr]['is_dummy'] ?? false) ? ' (Demo)' : '' }}
+                            </option>
+                        @endforeach
+                        <option value="all">Semua Tahun (2023–{{ $currentYear }})</option>
+                    </select>
+                </div>
             </div>
 
             <!-- Canvas Container untuk Chart -->
@@ -131,15 +141,15 @@
             <div class="chart-summary-strip">
                 <div class="chart-summary-item">
                     <span class="chart-indicator-dot" style="background-color: var(--color-primary);"></span>
-                    <span>Total Selesai: <strong class="chart-summary-val">{{ number_format($totalPickupYear, 0, ',', '.') }}</strong> Paspor</span>
+                    <span>Total Selesai: <strong class="chart-summary-val" id="chartTotalSummary">{{ number_format($totalPickupYear, 0, ',', '.') }}</strong> Paspor</span>
                 </div>
                 <div class="chart-summary-item">
                     <span class="chart-indicator-dot" style="background-color: var(--color-accent);"></span>
-                    <span>Rata-rata / Bulan: <strong class="chart-summary-val">{{ $avgPickup }}</strong> Paspor</span>
+                    <span>Rata-rata / Bulan: <strong class="chart-summary-val" id="chartAvgSummary">{{ $avgPickup }}</strong> Paspor</span>
                 </div>
                 <div class="chart-summary-item">
                     <span class="chart-indicator-dot" style="background-color: #059669;"></span>
-                    <span>Bulan Tertinggi: <strong class="chart-summary-val">{{ $peakMonthName }}</strong></span>
+                    <span><span id="chartPeakLabel">Bulan Tertinggi</span>: <strong class="chart-summary-val" id="chartPeakSummary">{{ $peakMonthName }}</strong></span>
                 </div>
             </div>
         </div>
@@ -153,7 +163,7 @@
                         Riwayat perubahan status dan pemrosesan permohonan
                     </p>
                 </div>
-                <a href="{{ route('riwayat.index') }}" class="nav-badge" style="background-color: var(--color-accent); text-decoration: none; color: #fff;">Lihat Semua</a>
+                <a href="{{ route('riwayat.index') }}" class="btn-header-link">Lihat Semua</a>
             </div>
 
             <div class="activity-timeline">
@@ -251,7 +261,7 @@
                                 </div>
                             </td>
                             <td>
-                                <a href="{{ route('pengambilan.cetak', $p->id) }}" target="_blank" class="btn-detail-action" title="Cetak Bukti Pengambilan">
+                                <a href="{{ route('pengambilan.cetak', $p->id) }}" target="_blank" class="btn-detail-action btn-cetak-bukti" title="Cetak Bukti Pengambilan">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="6 9 6 2 18 2 18 9"></polyline>
                                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
@@ -278,47 +288,176 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const labels = @json($chartLabels);
-        const data = @json($chartData);
+        const chartDatasets = @json($chartDatasets);
+        const defaultPeriod = @json((string) $currentYear);
 
         const canvas = document.getElementById('passportChart');
         if (!canvas) return;
 
-        const ctx = canvas.getContext('2d');
-        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-        gradient.addColorStop(0, '#172B4D');
-        gradient.addColorStop(1, '#41658A');
+        const periodSelect = document.getElementById('periodSelect');
+        let myChart = null;
 
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Jumlah Paspor Diambil',
-                    data: data,
-                    backgroundColor: gradient,
-                    borderRadius: 6,
-                    borderSkipped: false,
-                    maxBarThickness: 34
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#172B4D',
-                        titleFont: { family: 'Poppins', size: 12, weight: '600' },
-                        bodyFont: { family: 'Poppins', size: 12 },
-                        padding: 10,
-                        cornerRadius: 8
+        function getDataset(periodKey) {
+            return chartDatasets[periodKey] || chartDatasets[defaultPeriod];
+        }
+
+        function updateSummary(periodKey, currentData) {
+            const subtitleEl = document.getElementById('chartSubtitle');
+            const totalEl = document.getElementById('chartTotalSummary');
+            const avgEl = document.getElementById('chartAvgSummary');
+            const peakEl = document.getElementById('chartPeakSummary');
+            const peakLabelEl = document.getElementById('chartPeakLabel');
+
+            if (subtitleEl && currentData.subtitle) subtitleEl.textContent = currentData.subtitle;
+            if (totalEl) totalEl.textContent = currentData.totalFormatted;
+            if (avgEl) avgEl.textContent = currentData.avg;
+            if (peakEl) peakEl.textContent = currentData.peak;
+            if (peakLabelEl) peakLabelEl.textContent = periodKey === 'all' ? 'Tahun Tertinggi' : 'Bulan Tertinggi';
+        }
+
+        function renderChartJs(periodKey) {
+            const currentData = getDataset(periodKey);
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, '#172B4D');
+            gradient.addColorStop(1, '#41658A');
+
+            if (myChart) {
+                myChart.data.labels = currentData.labels;
+                myChart.data.datasets[0].data = currentData.data;
+                myChart.data.datasets[0].backgroundColor = gradient;
+                myChart.update();
+            } else {
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: currentData.labels,
+                        datasets: [{
+                            label: 'Jumlah Paspor Diambil',
+                            data: currentData.data,
+                            backgroundColor: gradient,
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            maxBarThickness: 34
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#172B4D',
+                                titleFont: { family: 'Poppins', size: 12, weight: '600' },
+                                bodyFont: { family: 'Poppins', size: 12 },
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { stepSize: 1 } }
+                        }
                     }
-                },
-                scales: {
-                    x: { grid: { display: false } },
-                    y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { stepSize: 1 } }
+                });
+            }
+
+            updateSummary(periodKey, currentData);
+        }
+
+        function renderNativeCanvas(periodKey) {
+            const currentData = getDataset(periodKey);
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.clientWidth || 600;
+            const height = canvas.parentElement.clientHeight || 290;
+            canvas.width = width;
+            canvas.height = height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const paddingLeft = 42;
+            const paddingBottom = 34;
+            const paddingTop = 18;
+            const paddingRight = 18;
+            const chartWidth = width - paddingLeft - paddingRight;
+            const chartHeight = height - paddingTop - paddingBottom;
+
+            const numericData = currentData.data.map(v => Number(v) || 0);
+            const rawMax = Math.max(...numericData, 4);
+            const maxVal = Math.ceil(rawMax / 4) * 4;
+            const step = chartWidth / currentData.labels.length;
+            const barWidth = Math.min(step * 0.55, 34);
+
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+
+            for (let i = 0; i <= 4; i++) {
+                const y = paddingTop + (chartHeight / 4) * i;
+                const val = Math.round(maxVal - (maxVal / 4) * i);
+                ctx.beginPath();
+                ctx.moveTo(paddingLeft, y);
+                ctx.lineTo(width - paddingRight, y);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '11px Poppins, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(val, paddingLeft - 8, y + 4);
+                ctx.setLineDash([4, 4]);
+            }
+
+            ctx.setLineDash([]);
+
+            numericData.forEach((val, idx) => {
+                const x = paddingLeft + idx * step + (step - barWidth) / 2;
+                const bHeight = maxVal > 0 ? (val / maxVal) * chartHeight : 0;
+                const y = paddingTop + chartHeight - bHeight;
+
+                if (bHeight > 0) {
+                    const grad = ctx.createLinearGradient(0, y, 0, y + bHeight);
+                    grad.addColorStop(0, '#172B4D');
+                    grad.addColorStop(1, '#41658A');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    if (typeof ctx.roundRect === 'function') {
+                        ctx.roundRect(x, y, barWidth, bHeight, [6, 6, 0, 0]);
+                    } else {
+                        ctx.rect(x, y, barWidth, bHeight);
+                    }
+                    ctx.fill();
                 }
+
+                ctx.fillStyle = '#64748B';
+                ctx.font = '11px Poppins, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(currentData.labels[idx], x + barWidth / 2, height - 12);
+            });
+
+            updateSummary(periodKey, currentData);
+        }
+
+        function updateChart(periodKey) {
+            if (typeof Chart !== 'undefined') {
+                renderChartJs(periodKey);
+            } else {
+                renderNativeCanvas(periodKey);
+            }
+        }
+
+        updateChart(periodSelect ? periodSelect.value : defaultPeriod);
+
+        if (periodSelect) {
+            periodSelect.addEventListener('change', function (e) {
+                updateChart(e.target.value);
+            });
+        }
+
+        window.addEventListener('resize', function () {
+            if (typeof Chart === 'undefined') {
+                updateChart(periodSelect ? periodSelect.value : defaultPeriod);
             }
         });
     });

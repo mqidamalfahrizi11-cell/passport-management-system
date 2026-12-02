@@ -125,8 +125,8 @@ class PermohonanController extends Controller
             'paspor',
             'dokumen',
             'pengambilan.petugas',
-            'riwayatStatus.user' => function ($query) {
-                $query->latest('waktu_perubahan')->latest('id');
+            'riwayatStatus' => function ($query) {
+                $query->latest('waktu_perubahan')->latest('id')->with('user');
             },
         ]);
 

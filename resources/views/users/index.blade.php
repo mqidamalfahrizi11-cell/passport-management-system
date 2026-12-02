@@ -171,15 +171,15 @@
                                     </div>
                                 </td>
                                 <td style="text-align: right;">
-                                    <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
-                                        <a href="{{ route('users.edit', $u->id) }}" class="btn-detail-action" title="Edit Akun">
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <a href="{{ route('users.edit', $u->id) }}" class="btn-detail-action btn-table-edit" title="Edit Akun">
                                             Edit
                                         </a>
                                         @if($u->id !== auth()->id())
                                             <form action="{{ route('users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $u->nama }}?');" style="display: inline;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn-detail-action" style="color: #DC2626; border-color: #FCA5A5;" title="Hapus Akun">
+                                                <button type="submit" class="btn-detail-action btn-table-delete" title="Hapus Akun">
                                                     Hapus
                                                 </button>
                                             </form>

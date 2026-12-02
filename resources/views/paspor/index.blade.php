@@ -158,18 +158,18 @@
                                     <span class="status-badge {{ $cls }}">{{ $st }}</span>
                                 </td>
                                 <td style="text-align: right;">
-                                    <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
-                                        <a href="{{ route('paspor.show', $paspor->id) }}" class="btn-detail-action" title="Detail Paspor">
+                                    <div class="table-actions" style="justify-content: flex-end;">
+                                        <a href="{{ route('paspor.show', $paspor->id) }}" class="btn-detail-action btn-table-detail" title="Detail Paspor">
                                             Detail
                                         </a>
                                         @if(auth()->user()->isAdmin())
-                                            <a href="{{ route('paspor.edit', $paspor->id) }}" class="btn-detail-action" title="Edit Paspor">
+                                            <a href="{{ route('paspor.edit', $paspor->id) }}" class="btn-detail-action btn-table-edit" title="Edit Paspor">
                                                 Edit
                                             </a>
                                             <form action="{{ route('paspor.destroy', $paspor->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus paspor {{ $paspor->nomor_paspor }}?');" style="display: inline;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn-detail-action" style="color: #DC2626; border-color: #FCA5A5;" title="Hapus Paspor">
+                                                <button type="submit" class="btn-detail-action btn-table-delete" title="Hapus Paspor">
                                                     Hapus
                                                 </button>
                                             </form>
