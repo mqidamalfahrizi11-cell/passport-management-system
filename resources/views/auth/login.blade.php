@@ -16,17 +16,17 @@
     <link rel="stylesheet" href="{{ asset('css/app-layout.css') }}">
 </head>
 <body>
+    @include('partials.splash-screen')
     <div class="auth-wrapper">
         <div class="auth-card">
             <!-- Brand & Welcome Header -->
             <div class="auth-header">
                 <div class="auth-brand-badge">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                        <path d="M7 15h.01"></path>
-                        <path d="M11 15h2"></path>
-                    </svg>
+                    <img
+                        src="{{ asset('Image/' . rawurlencode('Logo Ditjen Imigrasi.png')) }}"
+                        alt="Logo Ditjen Imigrasi"
+                        class="auth-brand-logo-img"
+                    >
                 </div>
                 <h1 class="auth-title">Passport MS</h1>
                 <p class="auth-subtitle">Sistem Manajemen & Pelayanan Paspor Terpadu</p>

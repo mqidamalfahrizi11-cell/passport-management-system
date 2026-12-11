@@ -47,6 +47,9 @@ class AdminDashboardController extends Controller
         }
 
         Pengambilan::query()
+            ->whereHas('permohonan', function ($query): void {
+                $query->where('status', 'Sudah diambil');
+            })
             ->whereYear('tanggal_pengambilan', '>=', 2023)
             ->whereYear('tanggal_pengambilan', '<=', $currentYear)
             ->get(['tanggal_pengambilan'])

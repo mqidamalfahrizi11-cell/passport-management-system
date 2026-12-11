@@ -95,9 +95,9 @@
         <form action="{{ route('permohonan.index') }}" method="GET" style="margin-bottom: 1.25rem;">
             <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
                 <!-- Pencarian Text -->
-                <div style="position: relative; flex: 1; min-width: 240px;">
-                    <span class="search-box-icon" style="left: 0.75rem;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div style="position: relative; flex: 1; min-width: 240px; display: flex; align-items: center;">
+                    <span class="search-box-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
@@ -107,7 +107,7 @@
                         name="search" 
                         value="{{ request('search') }}" 
                         class="form-control" 
-                        style="padding-left: 2.3rem; font-size: 0.82rem; height: 38px;" 
+                        style="padding-left: 2.5rem; font-size: 0.82rem; height: 38px;" 
                         placeholder="Cari nomor permohonan, nama, atau NIK..."
                         autocomplete="off"
                     >

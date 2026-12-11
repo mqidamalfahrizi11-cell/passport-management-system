@@ -73,32 +73,99 @@
 
     <!-- Kartu Tabel Paspor -->
     <div class="card" style="padding: 1.5rem;">
-        <div class="table-toolbar">
-            <form action="{{ route('paspor.index') }}" method="GET" class="search-box-wrapper">
-                <span class="search-box-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </span>
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="{{ request('search') }}" 
-                    class="search-box-input" 
-                    placeholder="Cari Nomor Paspor, Permohonan, atau Nama..."
-                    autocomplete="off"
-                >
-                @if(request('search'))
-                    <a href="{{ route('paspor.index') }}" class="search-clear-btn" title="Reset Pencarian">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
+        @php
+            $hasActiveFilter = request()->filled('search')
+                || request()->filled('status')
+                || request()->filled('tanggal_terbit')
+                || request()->filled('tanggal_berlaku');
+        @endphp
+
+        <form action="{{ route('paspor.index') }}" method="GET" style="margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+                <!-- Pencarian Text -->
+                <div style="flex: 1 1 260px; min-width: 220px;">
+                    <label for="search" style="display: block; font-size: 0.74rem; font-weight: 600; color: var(--color-primary); margin-bottom: 0.3rem;">
+                        Pencarian
+                    </label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <span class="search-box-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <input
+                            id="search"
+                            type="text"
+                            name="search"
+                            value="{{ request('search') }}"
+                            class="form-control"
+                            style="padding-left: 2.5rem; font-size: 0.82rem; height: 38px;"
+                            placeholder="Cari No. Paspor, Nama, NIK, atau No. Permohonan..."
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <!-- Filter Status Permohonan -->
+                <div style="flex: 0 1 180px; min-width: 160px;">
+                    <label for="status" style="display: block; font-size: 0.74rem; font-weight: 600; color: var(--color-primary); margin-bottom: 0.3rem;">
+                        Status Permohonan
+                    </label>
+                    <select id="status" name="status" class="form-control" style="font-size: 0.82rem; height: 38px; padding: 0 0.75rem;">
+                        <option value="">Semua Status</option>
+                        <option value="Menunggu proses" {{ request('status') === 'Menunggu proses' ? 'selected' : '' }}>Menunggu Proses</option>
+                        <option value="Siap diambil" {{ request('status') === 'Siap diambil' ? 'selected' : '' }}>Siap Diambil</option>
+                        <option value="Sudah diambil" {{ request('status') === 'Sudah diambil' ? 'selected' : '' }}>Sudah Diambil</option>
+                    </select>
+                </div>
+
+                <!-- Filter Tanggal Terbit -->
+                <div style="flex: 0 1 165px; min-width: 150px;">
+                    <label for="tanggal_terbit" style="display: block; font-size: 0.74rem; font-weight: 600; color: var(--color-primary); margin-bottom: 0.3rem;">
+                        Tanggal Terbit
+                    </label>
+                    <input
+                        id="tanggal_terbit"
+                        type="date"
+                        name="tanggal_terbit"
+                        value="{{ request('tanggal_terbit') }}"
+                        class="form-control"
+                        style="font-size: 0.82rem; height: 38px; padding: 0 0.75rem;"
+                        title="Filter berdasarkan tanggal terbit paspor"
+                    >
+                </div>
+
+                <!-- Filter Masa Berlaku -->
+                <div style="flex: 0 1 165px; min-width: 150px;">
+                    <label for="tanggal_berlaku" style="display: block; font-size: 0.74rem; font-weight: 600; color: var(--color-primary); margin-bottom: 0.3rem;">
+                        Masa Berlaku
+                    </label>
+                    <input
+                        id="tanggal_berlaku"
+                        type="date"
+                        name="tanggal_berlaku"
+                        value="{{ request('tanggal_berlaku') }}"
+                        class="form-control"
+                        style="font-size: 0.82rem; height: 38px; padding: 0 0.75rem;"
+                        title="Filter berdasarkan masa berlaku paspor"
+                    >
+                </div>
+
+                <!-- Tombol Filter & Reset -->
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button type="submit" class="btn btn-primary btn-sm" style="height: 38px; padding: 0 1rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
                         </svg>
+                        <span>Filter</span>
+                    </button>
+                    <a href="{{ route('paspor.index') }}" class="btn btn-secondary btn-sm" style="height: 38px; padding: 0 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem;" title="Reset semua pencarian dan filter">
+                        <span>Reset</span>
                     </a>
-                @endif
-            </form>
-        </div>
+                </div>
+            </div>
+        </form>
 
         @if($paspors->count() > 0)
             <div class="table-responsive">
@@ -194,20 +261,24 @@
         @else
             <div class="empty-state" style="text-align: center; padding: 3rem 1.5rem;">
                 <h3 style="font-size: 1.1rem; color: var(--color-primary); margin-bottom: 0.5rem;">
-                    @if(request('search'))
-                        Data Paspor Tidak Ditemukan
+                    @if($hasActiveFilter)
+                        Data tidak ditemukan
                     @else
                         Belum Ada Data Paspor
                     @endif
                 </h3>
                 <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
-                    @if(request('search'))
-                        Tidak ada paspor yang cocok dengan kata kunci pencarian "{{ request('search') }}".
+                    @if($hasActiveFilter)
+                        Tidak ada data paspor yang sesuai dengan pencarian atau filter yang dipilih.
                     @else
                         Belum ada nomor paspor yang diterbitkan untuk permohonan yang masuk.
                     @endif
                 </p>
-                @if(auth()->user()->isAdmin())
+                @if($hasActiveFilter)
+                    <a href="{{ route('paspor.index') }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; font-size: 0.85rem;">
+                        Reset Pencarian & Filter
+                    </a>
+                @elseif(auth()->user()->isAdmin())
                     <a href="{{ route('paspor.create') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; font-size: 0.85rem;">
                         Terbitkan Paspor
                     </a>

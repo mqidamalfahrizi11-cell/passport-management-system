@@ -18,6 +18,7 @@
     @stack('styles')
 </head>
 <body>
+    @include('partials.splash-screen')
     <div class="app-wrapper">
         <!-- Sidebar Navigasi Kiri -->
         @include('layouts.sidebar')

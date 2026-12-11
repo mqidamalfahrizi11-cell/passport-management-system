@@ -155,7 +155,16 @@ class DummyDataSeeder extends Seeder
 
             // Langkah 3: Jika status 'Sudah diambil', catat pengambilan oleh Petugas loket
             if ($status === 'Sudah diambil') {
-                $waktuAmbil = $tglTerbit->copy()->addDays(1 + ($i % 3))->setTime(13 + ($i % 3), ($i * 11) % 60);
+                // Sebarkan 30 data dummy (indeks 61..90) ke seluruh bulan Jan–Des tahun berjalan
+                $monthDistribution = [
+                    1, 2, 2, 3, 3, 4, 4, 4, 5, 5,
+                    6, 6, 6, 6, 7, 7, 7, 7, 7, 8,
+                    8, 8, 9, 9, 10, 10, 10, 11, 11, 12,
+                ];
+                $dummyOffset = $i - 61;
+                $targetMonth = $monthDistribution[$dummyOffset] ?? 11;
+                $targetDay = min(25, 5 + (($dummyOffset * 5) % 21));
+                $waktuAmbil = Carbon::create((int) date('Y'), $targetMonth, $targetDay, 13 + ($i % 3), ($i * 11) % 60, 0);
 
                 Pengambilan::updateOrCreate(
                     ['permohonan_id' => $permohonan->id],

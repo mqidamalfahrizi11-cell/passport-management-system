@@ -24,12 +24,11 @@
     <div class="sidebar-header">
         <a href="{{ $dashboardUrl }}" class="brand-link">
             <div class="brand-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                    <path d="M7 15h.01"></path>
-                    <path d="M11 15h2"></path>
-                </svg>
+                <img
+                    src="{{ asset('Image/' . rawurlencode('Logo Ditjen Imigrasi.png')) }}"
+                    alt="Logo Ditjen Imigrasi"
+                    class="brand-logo-img"
+                >
             </div>
             <div class="brand-text">
                 <span class="brand-title">PASSPORT MS</span>

@@ -16,24 +16,47 @@ class PasporController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = $request->query('search');
+        $search = trim((string) $request->query('search', ''));
+        $status = trim((string) $request->query('status', ''));
+        $tanggalTerbit = trim((string) $request->query('tanggal_terbit', ''));
+        $tanggalBerlaku = trim((string) $request->query('tanggal_berlaku', ''));
 
-        $paspors = Paspor::with(['permohonan.pemohon'])
-            ->when($search, function ($query, $search) {
-                $query->where('nomor_paspor', 'like', "%{$search}%")
-                    ->orWhereHas('permohonan', function ($q) use ($search) {
-                        $q->where('nomor_permohonan', 'like', "%{$search}%")
-                            ->orWhereHas('pemohon', function ($qp) use ($search) {
-                                $qp->where('nama', 'like', "%{$search}%")
-                                    ->orWhere('nik', 'like', "%{$search}%");
-                            });
-                    });
+        $paspors = Paspor::query()
+            ->with(['permohonan.pemohon'])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nomor_paspor', 'like', "%{$search}%")
+                        ->orWhereHas('permohonan', function ($qp) use ($search) {
+                            $qp->where('nomor_permohonan', 'like', "%{$search}%")
+                                ->orWhereHas('pemohon', function ($qpm) use ($search) {
+                                    $qpm->where('nama', 'like', "%{$search}%")
+                                        ->orWhere('nik', 'like', "%{$search}%");
+                                });
+                        });
+                });
+            })
+            ->when($status !== '', function ($query) use ($status) {
+                $query->whereHas('permohonan', function ($q) use ($status) {
+                    $q->where('status', $status);
+                });
+            })
+            ->when($tanggalTerbit !== '', function ($query) use ($tanggalTerbit) {
+                $query->whereDate('tanggal_terbit', $tanggalTerbit);
+            })
+            ->when($tanggalBerlaku !== '', function ($query) use ($tanggalBerlaku) {
+                $query->whereDate('tanggal_berlaku', $tanggalBerlaku);
             })
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
 
-        return view('paspor.index', compact('paspors', 'search'));
+        return view('paspor.index', compact(
+            'paspors',
+            'search',
+            'status',
+            'tanggalTerbit',
+            'tanggalBerlaku'
+        ));
     }
 
     /**
